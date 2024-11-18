@@ -9,15 +9,18 @@ const scaledWidth = scale * width;
 const scaledHeight = scale * height;
 const walkLoop = [0, 1, 2];
 const frameLimit = 7;
-const ballWidth = 32;
-const ballHeight = 32;
+const buttonWidth = 32;
+const buttonHeight = 32;
 const blockWidthHeight = 100;
 
 let currentLoopIndex = 0;
 let frameCount = 0;
 let currentDirection = 0;
-let speed = 2;
+let speed = 4;
 let scoreCount = 0;
+
+let inputs = ["NULL","NULL","NULL"];
+let commands = ["1", "2", "3"];
 
 let gameStart = true;
 
@@ -32,8 +35,8 @@ function startGame()
 let character = new Image();
 character.src = "assets/img/spritesheet.png";
 
-let ballSprite = new Image();
-ballSprite.src = "assets/img/pokeball.png";
+let buttonSprite = new Image();
+buttonSprite.src = "assets/img/pokeball.png";
 
 let blockSprite = new Image();
 blockSprite.src = "assets/img/snorlax.jpg";
@@ -51,7 +54,9 @@ function GameObject(spritesheet, x, y, width, height) {
 
 // Default Player
 let player = new GameObject(character, 400, 200, 200, 200);
-let ball = new GameObject(ballSprite, 100, 100, 100, 100);
+let button = new GameObject(buttonSprite, 200, 300, 100, 100);
+let button2 = new GameObject(buttonSprite, 400,300,100,100);
+let button3 = new GameObject(buttonSprite, 600,300,100,100);
 let block = new GameObject(blockSprite,400,0,100,100);
 
 // The GamerInput is an Object that holds the Current
@@ -79,21 +84,11 @@ function input(event) {
             case 40: // Down Arrow
                 gamerInput = new GamerInput("Down");
                 break; //Down key
-            case 83: // S key
-                speed = 4;
-                break;
-            case 32: // Space Key
-                gamerInput = new GamerInput("Jump");
-                break;
-            case 69: // E Key
-                newBall();
-                break;
             default:
                 gamerInput = new GamerInput("None"); //No Input
         }
     } else {
         gamerInput = new GamerInput("None");
-        speed = 2;
     }
 
 }
@@ -263,21 +258,32 @@ function animate() {
     drawFrame(player.spritesheet, walkLoop[currentLoopIndex], currentDirection, player.x, player.y);
 }
 
-ballPositionX = 100;
-ballPositionY = 100;
-
-function manageball(){
-    // place the piece of ball
-    context.drawImage(ballSprite, 1, 1, 289,289, ballPositionX, ballPositionY, ballWidth, ballHeight);
+function manageButton(buttonPositionX, buttonPositionY, buttonType){
+    // place the piece of button
+    context.drawImage(buttonSprite, 1, 1, 289,289, buttonPositionX, buttonPositionY, buttonWidth, buttonHeight);
     // check for collision (eating)
 
+    let buttonName = "";
+    if (buttonType === button)
+    {
+        buttonName = "Button 1";
+    }
+    else if (buttonType === button2)
+    {
+        buttonName = "Button 2";
+    }
+    else if (buttonType === button3)
+    {
+        buttonName = "Button 3";
+    }
+
   
-    if (ballPositionX < player.x + scaledWidth && //collision from left to right
-        ballPositionX + ballWidth > player.x && // collision from right to left
-        ballPositionY < player.y + scaledHeight && // collision from top to bottom
-        ballPositionY + ballHeight > player.y // collision from bottom to top
+    if (buttonPositionX < player.x + scaledWidth && //collision from left to right
+        buttonPositionX + buttonWidth > player.x && // collision from right to left
+        buttonPositionY < player.y + scaledHeight && // collision from top to bottom
+        buttonPositionY + buttonHeight > player.y // collision from bottom to top
         ){
-        console.log("collision!");
+        console.log("collision with ", buttonName);
         scoreCount ++;
     }
     
@@ -307,14 +313,28 @@ function manageBlock()
     }
 }
 
+function manageCommands()
+{
+    for (i = 0; i < 3; i++)
+    {
+        context.fillStyle = "black";
+        context.font = "35px Arial";
+        context.fillText(commands[i],800 + (35 * i),50);
+        context.fillStyle = "pink";
+    }
+}
+
 function draw() {
     context.clearRect(0,0, canvas.width, canvas.height);
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(blockSprite,400,0,blockWidthHeight,blockWidthHeight);
-    manageball();
+    manageButton(button.x,button.y, button);
+    manageButton(button2.x,button2.y, button2);
+    manageButton(button3.x,button3.y, button3);
     manageBlock();
     animate();
-    drawHealth();
+    drawTimer();
+    manageCommands();
 }
 
 function gameloop() {
@@ -323,31 +343,31 @@ function gameloop() {
     window.requestAnimationFrame(gameloop);
 }
 
-let healthWidth = 200;
-let healthHeight = 50;
+let TimerWidth = 200;
+let TimerHeight = 50;
 let max = 100;
 let val = 100;
     
 
-function drawHealth() {
+function drawTimer() {
 
     // Draw the background
     context.fillStyle = "blue";
-    context.fillRect(0, 0, healthWidth, healthHeight);
+    context.fillRect(0, 0, TimerWidth, TimerHeight);
   
     // Draw the fill 
     context.fillStyle = "#00FF00";
     let fillVal = Math.min(Math.max(val / max, 0), 1);
-    context.fillRect(0, 0, fillVal * healthWidth, healthHeight);
+    context.fillRect(0, 0, fillVal * TimerWidth, TimerHeight);
 
     context.fillStyle = "pink";
   }
 
   setInterval(function(){
     console.log("decreasing val");
-    val = val - 1;
-    drawHealth();
-  }, 1000);
+    val = val - 0.05;
+    drawTimer();
+  }, 1);
   
   
 
