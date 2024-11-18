@@ -17,7 +17,7 @@ let currentLoopIndex = 0;
 let frameCount = 0;
 let currentDirection = 0;
 let speed = 4;
-let scoreCount = 0;
+let buttonCollide = true;
 
 let inputs = ["NULL","NULL","NULL"];
 let commands = ["1", "2", "3"];
@@ -232,6 +232,23 @@ function update()
     {
         inputControl();
     }
+
+    if (buttonCollision(button.x, button.y))
+    {
+        console.log("collision with Button 1");
+        buttonCollide = false;
+    }
+    else if (buttonCollision(button2.x, button2.y))
+    {
+        console.log("collision with Button 2");
+        buttonCollide = false;
+    }
+    else if (buttonCollision(button3.x, button3.y))
+    {
+        console.log("collision with Button 3");
+        buttonCollide = false;
+    }
+    
    
 }
 
@@ -277,16 +294,24 @@ function manageButton(buttonPositionX, buttonPositionY, buttonType){
         buttonName = "Button 3";
     }
 
-  
+    
+    
+}
+
+function buttonCollision(buttonPositionX, buttonPositionY)
+{
     if (buttonPositionX < player.x + scaledWidth && //collision from left to right
         buttonPositionX + buttonWidth > player.x && // collision from right to left
         buttonPositionY < player.y + scaledHeight && // collision from top to bottom
-        buttonPositionY + buttonHeight > player.y // collision from bottom to top
-        ){
-        console.log("collision with ", buttonName);
-        scoreCount ++;
+        buttonPositionY + buttonHeight > player.y && // collision from bottom to top
+        buttonCollide)
+    {
+        return true;
     }
-    
+    else{
+        buttonCollide = true;
+        return false;
+    }
 }
 
 function manageBlock()
@@ -365,7 +390,7 @@ function drawTimer() {
 
   setInterval(function(){
     console.log("decreasing val");
-    val = val - 0.05;
+    val = val - 0.01;
     drawTimer();
   }, 1);
   
