@@ -1,0 +1,361 @@
+const canvas = document.getElementById("the_canvas")
+const context = canvas.getContext("2d");
+
+
+const scale = 2;
+const width = 16;
+const height = 20;
+const scaledWidth = scale * width;
+const scaledHeight = scale * height;
+const walkLoop = [0, 1, 2];
+const frameLimit = 7;
+const ballWidth = 32;
+const ballHeight = 32;
+const blockWidthHeight = 100;
+
+let currentLoopIndex = 0;
+let frameCount = 0;
+let currentDirection = 0;
+let speed = 2;
+let scoreCount = 0;
+
+let gameStart = true;
+
+function startGame()
+{
+    console.log("test");
+    input_form.style.display = "none";
+    canvas.style.display = "block";
+    gameStart = true;
+}    
+
+let character = new Image();
+character.src = "assets/img/spritesheet.png";
+
+let ballSprite = new Image();
+ballSprite.src = "assets/img/pokeball.png";
+
+let blockSprite = new Image();
+blockSprite.src = "assets/img/snorlax.jpg";
+
+// GameObject holds positional information
+// Can be used to hold other information based on requirements
+function GameObject(spritesheet, x, y, width, height) {
+    this.spritesheet = spritesheet;
+    this.x = x;
+    this.y = y;
+    this.width = width;
+    this.height = height;
+    this.mvmtDirection = "None";
+}
+
+// Default Player
+let player = new GameObject(character, 400, 200, 200, 200);
+let ball = new GameObject(ballSprite, 100, 100, 100, 100);
+let block = new GameObject(blockSprite,400,0,100,100);
+
+// The GamerInput is an Object that holds the Current
+// GamerInput (Left, Right, Up, Down, MouseClicks)
+function GamerInput(input) {
+    this.action = input; // Hold the current input as a string
+}
+
+// Default GamerInput is set to None
+let gamerInput = new GamerInput("None"); //No Input
+
+
+function input(event) {
+    if (event.type === "keydown") {
+        switch (event.keyCode) {
+            case 37: // Left Arrow
+                gamerInput = new GamerInput("Left");
+                break; //Left key
+            case 38: // Up Arrow
+                gamerInput = new GamerInput("Up");
+                break; //Up key
+            case 39: // Right Arrow
+                gamerInput = new GamerInput("Right");
+                break; //Right key
+            case 40: // Down Arrow
+                gamerInput = new GamerInput("Down");
+                break; //Down key
+            case 83: // S key
+                speed = 4;
+                break;
+            case 32: // Space Key
+                gamerInput = new GamerInput("Jump");
+                break;
+            case 69: // E Key
+                newBall();
+                break;
+            default:
+                gamerInput = new GamerInput("None"); //No Input
+        }
+    } else {
+        gamerInput = new GamerInput("None");
+        speed = 2;
+    }
+
+}
+
+/*
+var dynamic = nipplejs.create({
+    color: 'grey',
+});
+*/
+
+/*
+dynamic.on('added', function (evt, nipple) {
+    //nipple.on('start move end dir plain', function (evt) {
+    nipple.on('dir:up', function (evt, data) {
+       //console.log("direction up");
+       gamerInput = new GamerInput("Up");
+    });
+    nipple.on('dir:down', function (evt, data) {
+        //console.log("direction down");
+        gamerInput = new GamerInput("Down");
+     });
+     nipple.on('dir:left', function (evt, data) {
+        //console.log("direction left");
+        gamerInput = new GamerInput("Left");
+     });
+     nipple.on('dir:right', function (evt, data) {
+        //console.log("direction right");
+        gamerInput = new GamerInput("Right");
+     });
+     nipple.on('end', function (evt, data) {
+        //console.log("mvmt stopped");
+        gamerInput = new GamerInput("None");
+     });
+});
+*/
+
+// Spritesheet atlas references
+// row 0 down
+// row 1 up
+// row 2 left
+// row 3 right
+
+
+
+function moveUp()
+{
+    if (player.y < 0){
+        console.log("top border");
+    }
+    else{
+        currentDirection = 1;
+        player.y -= speed;
+    }
+    
+}
+function moveDown()
+{
+    if (player.y + scaledHeight > canvas.height){
+        console.log("bottom border");
+    }
+    else
+    {
+        currentDirection = 0;
+        player.y += speed;
+    }
+}
+function moveLeft()
+{
+    if (player.x < 0){
+        console.log("left border");
+    }
+    else
+    {
+        currentDirection = 2;
+        player.x -= speed;
+    }
+}
+function moveRight()
+{
+    if (player.x + scaledWidth > canvas.width){
+        console.log("right border");
+    }
+    else
+    {
+        currentDirection = 3;
+        player.x += speed;
+    }
+}
+
+function dash()
+{
+    if (currentDirection == 1)
+    {
+        player.y -= 20;
+    }
+    if (currentDirection == 0)
+    {
+        player.y += 20;
+    }
+    if (currentDirection == 2)
+    {
+        player.x -= 20;
+    }
+    if (currentDirection == 3)
+    {
+        player.x += 20;
+    }
+}
+
+function inputControl()
+{
+    
+    if (gamerInput.action === "Up")
+    {    
+         moveUp();
+    }
+    
+    if (gamerInput.action === "Down")
+    {    
+        moveDown();
+     }
+
+    if (gamerInput.action === "Left")
+    {    
+        moveLeft();
+    }
+
+    if (gamerInput.action === "Right")
+    {    
+        moveRight();
+    }
+    if (gamerInput.action === "Jump")
+    {
+        dash();
+    }
+}
+
+function update() 
+{
+    if (gameStart)
+    {
+        inputControl();
+    }
+   
+}
+
+function drawFrame(image, frameX, frameY, canvasX, canvasY) {
+    context.drawImage(image,
+                  frameX * width, frameY * height, width, height,
+                  canvasX, canvasY, scaledWidth, scaledHeight);
+}
+
+function animate() {
+    if (gamerInput.action != "None"){
+        frameCount++;
+        if (frameCount >= frameLimit) {
+            frameCount = 0;
+            currentLoopIndex++;
+            if (currentLoopIndex >= walkLoop.length) {
+                currentLoopIndex = 0;
+            }
+        }      
+    }
+    else{
+        currentLoopIndex = 0;
+    }
+    drawFrame(player.spritesheet, walkLoop[currentLoopIndex], currentDirection, player.x, player.y);
+}
+
+ballPositionX = 100;
+ballPositionY = 100;
+
+function manageball(){
+    // place the piece of ball
+    context.drawImage(ballSprite, 1, 1, 289,289, ballPositionX, ballPositionY, ballWidth, ballHeight);
+    // check for collision (eating)
+
+  
+    if (ballPositionX < player.x + scaledWidth && //collision from left to right
+        ballPositionX + ballWidth > player.x && // collision from right to left
+        ballPositionY < player.y + scaledHeight && // collision from top to bottom
+        ballPositionY + ballHeight > player.y // collision from bottom to top
+        ){
+        console.log("collision!");
+        scoreCount ++;
+    }
+    
+}
+
+function manageBlock()
+{
+    if (block.x <= player.x + scaledWidth && player.x < block.x + blockWidthHeight)
+    {
+        if (player.y < block.y + blockWidthHeight)
+        {
+            player.x -= speed;
+        }
+    }
+    
+    if (block.x + blockWidthHeight >= player.x && player.x + scaledWidth >= block.x)
+    {
+        if (player.y < block.y + blockWidthHeight)
+        {
+            player.x += speed;
+        }
+    }
+
+    if (player.y <= block.y + blockWidthHeight && player.x >= block.x && player.x + scaledWidth <= block.x + blockWidthHeight)
+    {
+        player.y += speed;
+    }
+}
+
+function draw() {
+    context.clearRect(0,0, canvas.width, canvas.height);
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(blockSprite,400,0,blockWidthHeight,blockWidthHeight);
+    manageball();
+    manageBlock();
+    animate();
+    drawHealth();
+}
+
+function gameloop() {
+    update();
+    draw();
+    window.requestAnimationFrame(gameloop);
+}
+
+let healthWidth = 200;
+let healthHeight = 50;
+let max = 100;
+let val = 100;
+    
+
+function drawHealth() {
+
+    // Draw the background
+    context.fillStyle = "blue";
+    context.fillRect(0, 0, healthWidth, healthHeight);
+  
+    // Draw the fill 
+    context.fillStyle = "#00FF00";
+    let fillVal = Math.min(Math.max(val / max, 0), 1);
+    context.fillRect(0, 0, fillVal * healthWidth, healthHeight);
+
+    context.fillStyle = "pink";
+  }
+
+  setInterval(function(){
+    console.log("decreasing val");
+    val = val - 1;
+    drawHealth();
+  }, 1000);
+  
+  
+
+// Handle Active Browser Tag Animation
+window.requestAnimationFrame(gameloop);
+
+// https://developer.mozilla.org/en-US/docs/Web/API/window/requestAnimationFrame
+
+window.addEventListener('keydown', input);
+// disable the second event listener if you want continuous movement
+window.addEventListener('keyup', input);
