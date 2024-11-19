@@ -17,10 +17,18 @@ let currentLoopIndex = 0;
 let frameCount = 0;
 let currentDirection = 0;
 let speed = 4;
-let buttonCollide = true;
 
-let inputs = ["NULL","NULL","NULL"];
-let commands = ["1", "2", "3"];
+let TimerWidth = 200;
+let TimerHeight = 50;
+let max = 100;
+let val = 100;
+
+let inputs = [0,0,0];
+let commands = [0,0,0];
+let activeButtons = [true, true, true];
+
+let inputIndex = 0;
+let maxInputs = 3;
 
 let gameStart = true;
 
@@ -31,6 +39,27 @@ function startGame()
     canvas.style.display = "block";
     gameStart = true;
 }    
+
+function assignCommands()
+{
+    commands[i] = Math.floor(Math.random() * maxInputs) + 1;
+    while (commands[i] === commands[i - 1] || commands[i] === commands[i - 2])
+    {
+        commands[i] = Math.floor(Math.random() * maxInputs) + 1;
+    }
+}
+
+function resetButtons()
+{
+    console.log("resetting");
+    for (i = 0; i < maxInputs; i++)
+    {
+        inputs[i] = 0;
+        activeButtons[i] = true;
+        assignCommands();
+    }
+    inputIndex = 0;
+}
 
 let character = new Image();
 character.src = "assets/img/spritesheet.png";
@@ -226,6 +255,29 @@ function inputControl()
     }
 }
 
+function successConditions()
+{
+    if (inputs[0] === commands[0] &&
+        inputs[1] === commands[1] &&
+        inputs[2] === commands[2]
+    )
+    {
+        console.log("Win");
+        return "win";
+    }
+    
+    else if (inputs[2] != 0)
+    {
+        console.log("Lose");
+        return "lose";
+    }
+        
+    else
+    {
+        return "neutral";
+    }
+}
+
 function update() 
 {
     if (gameStart)
@@ -233,22 +285,36 @@ function update()
         inputControl();
     }
 
-    if (buttonCollision(button.x, button.y))
+    if (buttonCollision(button.x, button.y) && activeButtons[0])
     {
         console.log("collision with Button 1");
-        buttonCollide = false;
+        activeButtons[0] = false;
+        inputs[inputIndex] = 1;
+        inputIndex++;
     }
-    else if (buttonCollision(button2.x, button2.y))
+    else if (buttonCollision(button2.x, button2.y) && activeButtons[1])
     {
         console.log("collision with Button 2");
-        buttonCollide = false;
+        activeButtons[1] = false;
+        inputs[inputIndex] = 2;
+        inputIndex++;
     }
-    else if (buttonCollision(button3.x, button3.y))
+    else if (buttonCollision(button3.x, button3.y) && activeButtons[2])
     {
         console.log("collision with Button 3");
-        buttonCollide = false;
+        activeButtons[2] = false;
+        inputs[inputIndex] = 3;
+        inputIndex++;
     }
-    
+    if (successConditions() === "win")
+    {
+        setTimeout(resetButtons,1000);
+        val = 100;
+    }
+    else if (successConditions() === "lose")
+    {
+        setTimeout(resetButtons,1000);
+    }
    
 }
 
@@ -279,23 +345,6 @@ function manageButton(buttonPositionX, buttonPositionY, buttonType){
     // place the piece of button
     context.drawImage(buttonSprite, 1, 1, 289,289, buttonPositionX, buttonPositionY, buttonWidth, buttonHeight);
     // check for collision (eating)
-
-    let buttonName = "";
-    if (buttonType === button)
-    {
-        buttonName = "Button 1";
-    }
-    else if (buttonType === button2)
-    {
-        buttonName = "Button 2";
-    }
-    else if (buttonType === button3)
-    {
-        buttonName = "Button 3";
-    }
-
-    
-    
 }
 
 function buttonCollision(buttonPositionX, buttonPositionY)
@@ -303,13 +352,12 @@ function buttonCollision(buttonPositionX, buttonPositionY)
     if (buttonPositionX < player.x + scaledWidth && //collision from left to right
         buttonPositionX + buttonWidth > player.x && // collision from right to left
         buttonPositionY < player.y + scaledHeight && // collision from top to bottom
-        buttonPositionY + buttonHeight > player.y && // collision from bottom to top
-        buttonCollide)
+        buttonPositionY + buttonHeight > player.y // collision from bottom to top
+        )
     {
         return true;
     }
     else{
-        buttonCollide = true;
         return false;
     }
 }
@@ -340,11 +388,12 @@ function manageBlock()
 
 function manageCommands()
 {
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < maxInputs; i++)
     {
         context.fillStyle = "black";
         context.font = "35px Arial";
         context.fillText(commands[i],800 + (35 * i),50);
+        context.fillText(inputs[i],800 + (35 * i),100);
         context.fillStyle = "pink";
     }
 }
@@ -368,10 +417,7 @@ function gameloop() {
     window.requestAnimationFrame(gameloop);
 }
 
-let TimerWidth = 200;
-let TimerHeight = 50;
-let max = 100;
-let val = 100;
+
     
 
 function drawTimer() {
@@ -389,7 +435,7 @@ function drawTimer() {
   }
 
   setInterval(function(){
-    console.log("decreasing val");
+    //console.log("decreasing val");
     val = val - 0.01;
     drawTimer();
   }, 1);
