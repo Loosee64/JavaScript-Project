@@ -25,6 +25,7 @@ let val = 100;
 
 let inputs = [0,0,0];
 let commands = [0,0,0];
+let prevCommand = -1;
 let activeButtons = [true, true, true];
 
 let inputIndex = 0;
@@ -42,10 +43,19 @@ function startGame()
 
 function assignCommands()
 {
-    commands[i] = Math.floor(Math.random() * maxInputs) + 1;
-    while (commands[i] === commands[i - 1] || commands[i] === commands[i - 2])
+    commands[0] = Math.floor(Math.random() * maxInputs) + 1;
+    while (commands[0] === prevCommand)
+    {
+        commands[0] = Math.floor(Math.random() * maxInputs) + 1;
+    }
+
+    for (i = 1; i < maxInputs; i++)
     {
         commands[i] = Math.floor(Math.random() * maxInputs) + 1;
+        while (commands[i] === commands[i - 1] || commands[i] === commands[i - 2])
+        {
+            commands[i] = Math.floor(Math.random() * maxInputs) + 1;
+        }
     }
 }
 
@@ -56,8 +66,8 @@ function resetButtons()
     {
         inputs[i] = 0;
         activeButtons[i] = true;
-        assignCommands();
     }
+    assignCommands();
     inputIndex = 0;
 }
 
@@ -308,11 +318,13 @@ function update()
     }
     if (successConditions() === "win")
     {
+        prevCommand = commands[0];
         setTimeout(resetButtons,1000);
         val = 100;
     }
     else if (successConditions() === "lose")
     {
+        prevCommand = commands[0];
         setTimeout(resetButtons,1000);
     }
    
