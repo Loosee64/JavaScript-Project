@@ -18,18 +18,23 @@ let frameCount = 0;
 let currentDirection = 0;
 let speed = 4;
 
+let frames = 0;
+let waveCount = 0;
+
 let TimerWidth = 200;
 let TimerHeight = 50;
 let max = 100;
 let val = 100;
+let valDecrease = 0.01;
 
-let inputs = [0,0,0];
-let commands = [0,0,0];
+let inputs = [0,0,0,0,0];
+let commands = [0,0,0,0,0];
 let prevCommand = -1;
 let activeButtons = [true, true, true];
 
 let inputIndex = 0;
 let maxInputs = 3;
+let endInput = 2;
 
 let gameStart = true;
 
@@ -52,7 +57,10 @@ function assignCommands()
     for (i = 1; i < maxInputs; i++)
     {
         commands[i] = Math.floor(Math.random() * maxInputs) + 1;
-        while (commands[i] === commands[i - 1] || commands[i] === commands[i - 2])
+        while (commands[i] === commands[i - 1] || 
+               commands[i] === commands[i - 2] ||
+               commands[i] === commands[i - 3] ||
+               commands[i] === commands[i - 4])
         {
             commands[i] = Math.floor(Math.random() * maxInputs) + 1;
         }
@@ -69,6 +77,23 @@ function resetButtons()
     }
     assignCommands();
     inputIndex = 0;
+	val = 100;
+}
+
+function newWave()
+{
+    valDecrease *= 1.1;
+	waveCount++;
+	if (waveCount === 3)
+	{
+		maxInputs = 4;
+		endInput = 3;
+	}
+	if (waveCount === 5)
+	{
+		maxInputs = 5;
+		endInput = 4;
+	}
 }
 
 let character = new Image();
@@ -94,8 +119,11 @@ function GameObject(spritesheet, x, y, width, height) {
 // Default Player
 let player = new GameObject(character, 400, 200, 200, 200);
 let button = new GameObject(buttonSprite, 200, 300, 100, 100);
-let button2 = new GameObject(buttonSprite, 400,300,100,100);
-let button3 = new GameObject(buttonSprite, 600,300,100,100);
+let button2 = new GameObject(buttonSprite, 300,300,100,100);
+let button3 = new GameObject(buttonSprite, 400,300,100,100);
+let button4 = new GameObject(buttonSprite, 500,300,100,100);
+let button5 = new GameObject(buttonSprite, 600,300,100,100);
+let reset = new GameObject(buttonSprite, 800,300,100,100);
 let block = new GameObject(blockSprite,400,0,100,100);
 
 // The GamerInput is an Object that holds the Current
@@ -269,14 +297,16 @@ function successConditions()
 {
     if (inputs[0] === commands[0] &&
         inputs[1] === commands[1] &&
-        inputs[2] === commands[2]
+        inputs[2] === commands[2] &&
+        inputs[3] === commands[3] &&
+        inputs[4] === commands[4]
     )
     {
         console.log("Win");
         return "win";
     }
     
-    else if (inputs[2] != 0)
+    else if (inputs[endInput] != 0)
     {
         console.log("Lose");
         return "lose";
@@ -288,6 +318,25 @@ function successConditions()
     }
 }
 
+function pressingButton(buttonNum)
+{
+    console.log("collision with Button ", buttonNum.toString());
+    activeButtons[buttonNum - 1] = false;
+    inputs[inputIndex] = buttonNum;
+    inputIndex++;
+}
+
+function resetInputs()
+{
+	console.log("reset button");
+	for (i = 0; i < maxInputs; i++)
+	{
+		inputs[i] = 0;
+		activeButtons[i] = true;
+	}
+	inputIndex = 0;
+}
+
 function update() 
 {
     if (gameStart)
@@ -295,39 +344,53 @@ function update()
         inputControl();
     }
 
+	if (buttonCollision(reset.x, reset.y))
+	{
+		resetInputs();
+	}
     if (buttonCollision(button.x, button.y) && activeButtons[0])
     {
-        console.log("collision with Button 1");
-        activeButtons[0] = false;
-        inputs[inputIndex] = 1;
-        inputIndex++;
+        pressingButton(1);
     }
     else if (buttonCollision(button2.x, button2.y) && activeButtons[1])
     {
-        console.log("collision with Button 2");
-        activeButtons[1] = false;
-        inputs[inputIndex] = 2;
-        inputIndex++;
+        pressingButton(2);
     }
     else if (buttonCollision(button3.x, button3.y) && activeButtons[2])
     {
-        console.log("collision with Button 3");
-        activeButtons[2] = false;
-        inputs[inputIndex] = 3;
-        inputIndex++;
+        pressingButton(3);
+    }
+    else if (buttonCollision(button4.x, button4.y) && activeButtons[3])
+    {
+        pressingButton(4);
+    }
+    else if (buttonCollision(button5.x, button5.y) && activeButtons[4])
+    {
+        pressingButton(5);
     }
     if (successConditions() === "win")
     {
+		if (frames > 60)
+		{
+			console.log("frame reset");
+			frames = 0;
+		}
         prevCommand = commands[0];
         setTimeout(resetButtons,1000);
         val = 100;
+		if (frames === 60)
+		{
+			console.log("1 second");
+			newWave();
+			frames = 0;
+		}
     }
     else if (successConditions() === "lose")
     {
         prevCommand = commands[0];
-        setTimeout(resetButtons,1000);
+        setTimeout(resetInputs,1000);
     }
-   
+   frames++;
 }
 
 function drawFrame(image, frameX, frameY, canvasX, canvasY) {
@@ -417,10 +480,22 @@ function draw() {
     manageButton(button.x,button.y, button);
     manageButton(button2.x,button2.y, button2);
     manageButton(button3.x,button3.y, button3);
+	if (maxInputs >= 4)
+    {
+		manageButton(button4.x,button4.y, button4);
+	}
+	if (waveCount >= 5)
+    {
+		manageButton(button5.x,button5.y, button5);
+	}
+	manageButton(reset.x,reset.y, reset);
     manageBlock();
     animate();
     drawTimer();
     manageCommands();
+	context.fillStyle = "black";
+	context.fillText(("Wave ", waveCount.toString()),10,80);
+	context.fillStyle = "pink";
 }
 
 function gameloop() {
@@ -429,8 +504,6 @@ function gameloop() {
     window.requestAnimationFrame(gameloop);
 }
 
-
-    
 
 function drawTimer() {
 
@@ -448,7 +521,7 @@ function drawTimer() {
 
   setInterval(function(){
     //console.log("decreasing val");
-    val = val - 0.01;
+    val = val - valDecrease;
     drawTimer();
   }, 1);
   
