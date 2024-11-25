@@ -1,6 +1,11 @@
 const canvas = document.getElementById("the_canvas")
 const context = canvas.getContext("2d");
 
+const username = localStorage.getItem("username");
+const wave = localStorage.getItem("wave");
+const timer = localStorage.getItem("timer");
+
+const session = {uname: "", wave: 0, timer: 0.1}
 
 const scale = 2;
 const width = 16;
@@ -28,7 +33,7 @@ let val = 100;
 let valDecrease = 0.01;
 
 let inputs = [0,0,0,0,0];
-let commands = [0,0,0,0,0];
+let commands = [6,6,6,6,6];
 let prevCommand = -1;
 let activeButtons = [true, true, true];
 
@@ -36,7 +41,9 @@ let inputIndex = 0;
 let maxInputs = 3;
 let endInput = 2;
 
-let gameStart = true;
+let gameStart = false;
+let input_form = document.forms["usernameForm"];
+
 
 function startGame()
 {
@@ -44,7 +51,34 @@ function startGame()
     input_form.style.display = "none";
     canvas.style.display = "block";
     gameStart = true;
+    
+    if (wave)
+    {
+        waveCount = wave;
+        if (waveCount >= 3)
+        {
+            maxInputs = 4;
+            endInput = 3;
+        }
+        if (waveCount >= 5)
+        {
+            maxInputs = 5;
+            endInput = 4;
+        }
+    }
+    if (timer)
+    {
+        valDecrease = timer;
+    }
+    resetButtons();
 }    
+
+function saveUsername()
+{
+    var x = document.forms["usernameForm"]["uname"].value;
+    localStorage.setItem("username", x);
+}
+
 
 function assignCommands()
 {
@@ -84,12 +118,14 @@ function newWave()
 {
     valDecrease *= 1.1;
 	waveCount++;
-	if (waveCount === 3)
+    localStorage.setItem("wave", waveCount);
+    localStorage.setItem("timer", valDecrease);
+	if (waveCount >= 3)
 	{
 		maxInputs = 4;
 		endInput = 3;
 	}
-	if (waveCount === 5)
+	if (waveCount >= 5)
 	{
 		maxInputs = 5;
 		endInput = 4;
@@ -339,11 +375,9 @@ function resetInputs()
 
 function update() 
 {
-    if (gameStart)
-    {
-        inputControl();
-    }
-
+if (gameStart)
+{
+    inputControl();
 	if (buttonCollision(reset.x, reset.y))
 	{
 		resetInputs();
@@ -391,6 +425,7 @@ function update()
         setTimeout(resetInputs,1000);
     }
    frames++;
+}
 }
 
 function drawFrame(image, frameX, frameY, canvasX, canvasY) {
@@ -524,7 +559,7 @@ function drawTimer() {
     val = val - valDecrease;
     drawTimer();
   }, 1);
-  
+
   
 
 // Handle Active Browser Tag Animation

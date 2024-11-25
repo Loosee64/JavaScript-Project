@@ -4,6 +4,12 @@
         <link href="assets/css/styles.css" rel="stylesheet" text="text/css">
     </head>
 <body>
+    <form name="usernameForm" onsubmit="saveUsername();startGame();return false">
+        <label for="uname">Username:</label><br>
+        <input type="text" id="uname" name="uname"><br>
+        <input type="submit" value="Submit">
+      </form>
+
 <section class="wrapper">
         <canvas id="the_canvas" width="1100" height="500">
         Oops! looks like your browser does not support canvas tag
