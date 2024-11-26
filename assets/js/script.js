@@ -156,6 +156,9 @@ buttonSprite.src = "assets/img/pokeball.png";
 let blockSprite = new Image();
 blockSprite.src = "assets/img/snorlax.jpg";
 
+let backgroundSprite = new Image();
+backgroundSprite.src = "assets/img/background.png";
+
 // GameObject holds positional information
 // Can be used to hold other information based on requirements
 function GameObject(spritesheet, x, y, width, height) {
@@ -525,8 +528,8 @@ function manageCommands()
 
 function draw() {
     context.clearRect(0,0, canvas.width, canvas.height);
-    context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(blockSprite,400,0,blockWidthHeight,blockWidthHeight);
+	context.drawImage(backgroundSprite,0,0,1000,600);
     manageButton(button.x,button.y, button);
     manageButton(button2.x,button2.y, button2);
     manageButton(button3.x,button3.y, button3);
