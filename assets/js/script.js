@@ -1,12 +1,6 @@
 const canvas = document.getElementById("the_canvas")
 const context = canvas.getContext("2d");
 
-const username = localStorage.getItem("username");
-const wave = localStorage.getItem("wave");
-const timer = localStorage.getItem("timer");
-
-const session = {uname: "", wave: 0, timer: 0.1}
-
 const scale = 2;
 const width = 16;
 const height = 20;
@@ -33,7 +27,7 @@ let val = 100;
 let valDecrease = 0.01;
 
 let inputs = [0,0,0,0,0];
-let commands = [6,6,6,6,6];
+let commands = [6,6,6,0,0];
 let prevCommand = -1;
 let activeButtons = [true, true, true];
 
@@ -43,7 +37,8 @@ let endInput = 2;
 
 let gameStart = false;
 let input_form = document.forms["usernameForm"];
-
+let username = "";
+let sessionCurrent = {uname: username, wave: 0, timer: 0.01};
 
 function startGame()
 {
@@ -51,10 +46,10 @@ function startGame()
     input_form.style.display = "none";
     canvas.style.display = "block";
     gameStart = true;
-    
-    if (wave)
+
+    if (sessionCurrent != null)
     {
-        waveCount = wave;
+        waveCount = sessionCurrent.wave;
         if (waveCount >= 3)
         {
             maxInputs = 4;
@@ -65,20 +60,41 @@ function startGame()
             maxInputs = 5;
             endInput = 4;
         }
+		console.log("Timer data found");
+        valDecrease = sessionCurrent.timer;
     }
-    if (timer)
-    {
-        valDecrease = timer;
-    }
+
     resetButtons();
 }    
 
 function saveUsername()
 {
-    var x = document.forms["usernameForm"]["uname"].value;
-    localStorage.setItem("username", x);
+    username = document.forms["usernameForm"]["uname"].value;
+    let JSONText = localStorage.getItem("sessionData"+ username);
+    sessionCurrent = JSON.parse(JSONText);
+
+    if (sessionCurrent === null)
+    {
+		console.log("New data");
+        const session = {uname: username, wave: 0, timer: 0.01}
+        const sessionData = JSON.stringify(session);
+        localStorage.setItem("sessionData" + username, sessionData);
+    }
+	else
+	{
+		waveCount = sessionCurrent.wave;
+		timer = sessionCurrent.timer;
+	}
+    
+
 }
 
+function updateSession()
+{
+    const session = {uname: username, wave: waveCount, timer: valDecrease}
+    const sessionData = JSON.stringify(session);
+    localStorage.setItem("sessionData" + username, sessionData);
+}
 
 function assignCommands()
 {
@@ -118,8 +134,6 @@ function newWave()
 {
     valDecrease *= 1.1;
 	waveCount++;
-    localStorage.setItem("wave", waveCount);
-    localStorage.setItem("timer", valDecrease);
 	if (waveCount >= 3)
 	{
 		maxInputs = 4;
@@ -130,6 +144,7 @@ function newWave()
 		maxInputs = 5;
 		endInput = 4;
 	}
+	updateSession();
 }
 
 let character = new Image();
