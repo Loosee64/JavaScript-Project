@@ -226,37 +226,37 @@ function input(event) {
 
 }
 
-/*
-var dynamic = nipplejs.create({
-    color: 'grey',
-});
-*/
+var options = {
+    zone: document.getElementById('the_canvas'), 
+    color: "blue", 
+    zone: document.getElementById("the_canvas"),
+}
 
-/*
+var dynamic = nipplejs.create(options);
+
 dynamic.on('added', function (evt, nipple) {
     //nipple.on('start move end dir plain', function (evt) {
     nipple.on('dir:up', function (evt, data) {
-       //console.log("direction up");
+       console.log("direction up");
        gamerInput = new GamerInput("Up");
     });
     nipple.on('dir:down', function (evt, data) {
-        //console.log("direction down");
+        console.log("direction down");
         gamerInput = new GamerInput("Down");
      });
      nipple.on('dir:left', function (evt, data) {
-        //console.log("direction left");
+        console.log("direction left");
         gamerInput = new GamerInput("Left");
      });
      nipple.on('dir:right', function (evt, data) {
-        //console.log("direction right");
+        console.log("direction right");
         gamerInput = new GamerInput("Right");
      });
      nipple.on('end', function (evt, data) {
-        //console.log("mvmt stopped");
         gamerInput = new GamerInput("None");
      });
 });
-*/
+
 
 // Spritesheet atlas references
 // row 0 down
