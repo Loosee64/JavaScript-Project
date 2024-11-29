@@ -3,11 +3,11 @@ const filesToCache = [
   '.',
   'main.js',
   'index.html',
-  'assets/css/style.css',
+  'assets/css/styles.css',
   './c00295678-stephen-arthur-project/',
   './c00295678-stephen-arthur-project/main.js',
   './c00295678-stephen-arthur-project/index.html',
-  './c00295678-stephen-arthur-project/assets/css/style.css',
+  './c00295678-stephen-arthur-project/assets/css/styles.css',
 
 ];
 
