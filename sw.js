@@ -1,13 +1,13 @@
-const cacheName = 'c00295678-stephen-arthur-labsheet5';
+const cacheName = 'c00295678-stephen-arthur-project';
 const filesToCache = [
   '.',
   'main.js',
   'index.html',
   'assets/css/style.css',
-  './c00295678-stephen-arthur-labsheet5/',
-  './c00295678-stephen-arthur-labsheet5/main.js',
-  './c00295678-stephen-arthur-labsheet5/index.html',
-  './c00295678-stephen-arthur-labsheet5/assets/css/style.css',
+  './c00295678-stephen-arthur-project/',
+  './c00295678-stephen-arthur-project/main.js',
+  './c00295678-stephen-arthur-project/index.html',
+  './c00295678-stephen-arthur-project/assets/css/style.css',
 
 ];
 

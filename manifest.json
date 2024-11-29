@@ -1,29 +1,29 @@
 {
-"name": "c00295678 stephen arthur labsheet5",
+"name": "c00295678 stephen arthur project",
   "lang": "en-GB",
   "display": "standalone",
   "orientation": "landscape-primary",
   "background_color": "white",
   "theme_color": "white",
-  "start_url": "/c00295678-stephen-arthur-labsheet5/index.html",
-  "scope": "/c00295678-stephen-arthur-labsheet5/",
+  "start_url": "/c00295678-stephen-arthur-project/index.html",
+  "scope": "/c00295678-stephen-arthur-project/",
   "icons": [{
-      "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-labsheet5/-/raw/main/public/assets/img/icon-192-192.png?inline=false",
+      "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-project/-/raw/main/public/assets/img/icon-192-192.png?inline=false",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
       }, {
-        "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-labsheet5/-/raw/main/public/assets/img/icon-256-256.png?inline=false",
+        "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-project/-/raw/main/public/assets/img/icon-256-256.png?inline=false",
         "sizes": "256x256",
         "type": "image/png",
         "purpose": "any maskable"
       },{
-        "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-labsheet5/-/raw/main/public/assets/img/icon-384-384.png?inline=false",
+        "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-project/-/raw/main/public/assets/img/icon-384-384.png?inline=false",
         "sizes": "384x384",
         "type": "image/png",
         "purpose": "any maskable"
       }, {
-        "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-labsheet5/-/raw/main/public/assets/img/icon-512-512.png?inline=false",
+        "src": "https://gitlab.com/ui-programming-24-25/c00295678-stephen-arthur-project/-/raw/main/public/assets/img/icon-512-512.png?inline=false",
         "sizes": "512x512",
         "type": "image/png",
         "purpose": "any maskable"
