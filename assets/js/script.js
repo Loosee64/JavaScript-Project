@@ -11,6 +11,9 @@ const frameLimit = 7;
 const buttonWidth = 32;
 const buttonHeight = 32;
 const blockWidthHeight = 100;
+const button2FrameX = 160;
+const button3FrameX = 320;
+const button4FrameY = 140;
 
 let currentLoopIndex = 0;
 let frameCount = 0;
@@ -151,7 +154,7 @@ let character = new Image();
 character.src = "assets/img/spritesheet.png";
 
 let buttonSprite = new Image();
-buttonSprite.src = "assets/img/pokeball.png";
+buttonSprite.src = "assets/img/pokeballs.png";
 
 let blockSprite = new Image();
 blockSprite.src = "assets/img/snorlax.jpg";
@@ -469,10 +472,9 @@ function animate() {
     drawFrame(player.spritesheet, walkLoop[currentLoopIndex], currentDirection, player.x, player.y);
 }
 
-function manageButton(buttonPositionX, buttonPositionY, buttonType){
-    // place the piece of button
-    context.drawImage(buttonSprite, 1, 1, 289,289, buttonPositionX, buttonPositionY, buttonWidth, buttonHeight);
-    // check for collision (eating)
+function manageButton(buttonPositionX, buttonPositionY, frameX, frameY){
+    // place the button
+    context.drawImage(buttonSprite, frameX, frameY, 120, 120, buttonPositionX, buttonPositionY, buttonWidth, buttonHeight);
 }
 
 function buttonCollision(buttonPositionX, buttonPositionY)
@@ -516,32 +518,44 @@ function manageBlock()
 
 function manageCommands()
 {
-    for (i = 0; i < maxInputs; i++)
-    {
-        context.fillStyle = "black";
-        context.font = "35px Arial";
-        context.fillText(commands[i],800 + (35 * i),50);
-        context.fillText(inputs[i],800 + (35 * i),100);
-        context.fillStyle = "pink";
-    }
+    context.fillStyle = "white";
+    context.strokeStyle = "black";
+    context.font = "25px Arial";
+
+    context.strokeText("Commands:",700,40);
+    context.fillText("Commands:",700,40);
+    
+    manageButton(800 + (35 * 0),50, 160 * (commands[0] - 1), 0);
+    manageButton(800 + (35 * 1),50, 160 * (commands[1] - 1), 0);
+    manageButton(800 + (35 * 2),50, 160 * (commands[2] - 1), 0);
+    manageButton(800 + (35 * 3),50, 160 * (commands[3] - 1), 0);
+    manageButton(800 + (35 * 4),50, 160 * (commands[4] - 1), 0);
+
+    context.strokeText("Inputs:",720,120);
+    context.fillText("Inputs:",720,120);
+    manageButton(800 + (35 * 0),100, 160 * (inputs[0] - 1), 0);
+    manageButton(800 + (35 * 1),100, 160 * (inputs[1] - 1), 0);
+    manageButton(800 + (35 * 2),100, 160 * (inputs[2] - 1), 0);
+    manageButton(800 + (35 * 3),100, 160 * (inputs[3] - 1), 0);
+    manageButton(800 + (35 * 4),100, 160 * (inputs[4] - 1), 0);
 }
 
 function draw() {
     context.clearRect(0,0, canvas.width, canvas.height);
     context.drawImage(blockSprite,400,0,blockWidthHeight,blockWidthHeight);
 	context.drawImage(backgroundSprite,0,0,1000,600);
-    manageButton(button.x,button.y, button);
-    manageButton(button2.x,button2.y, button2);
-    manageButton(button3.x,button3.y, button3);
+    manageButton(button.x,button.y, 0, 0);
+    manageButton(button2.x,button2.y, 160, 0);
+    manageButton(button3.x,button3.y, 160 * 2, 0);
 	if (maxInputs >= 4)
     {
-		manageButton(button4.x,button4.y, button4);
+		manageButton(button4.x,button4.y, 160 * 3, 0);
 	}
 	if (waveCount >= 5)
     {
-		manageButton(button5.x,button5.y, button5);
+		manageButton(button5.x,button5.y, 160 * 4, 0);
 	}
-	manageButton(reset.x,reset.y, reset);
+	manageButton(reset.x,reset.y, 160 * 5, 0);
     manageBlock();
     animate();
     drawTimer();
