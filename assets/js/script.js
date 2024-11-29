@@ -7,6 +7,7 @@ const height = 20;
 const scaledWidth = scale * width;
 const scaledHeight = scale * height;
 const walkLoop = [0, 1, 2];
+const boomLoop = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 const frameLimit = 7;
 const buttonWidth = 32;
 const buttonHeight = 32;
@@ -15,8 +16,11 @@ const button2FrameX = 160;
 const button3FrameX = 320;
 const button4FrameY = 140;
 
+let boomRow = 0;
 let currentLoopIndex = 0;
+let currentBoomIndex = 0;
 let frameCount = 0;
+let boomFrameCount = 0;
 let currentDirection = 0;
 let speed = 4;
 
@@ -39,6 +43,7 @@ let maxInputs = 3;
 let endInput = 2;
 
 let gameStart = false;
+let gameOver = false;
 let input_form = document.forms["usernameForm"];
 let username = "";
 let sessionCurrent = {uname: username, wave: 0, timer: 0.01};
@@ -162,6 +167,9 @@ blockSprite.src = "assets/img/snorlax.jpg";
 let backgroundSprite = new Image();
 backgroundSprite.src = "assets/img/background.png";
 
+let explosionSprite = new Image();
+explosionSprite.src = "assets/img/explosion.png";
+
 // GameObject holds positional information
 // Can be used to hold other information based on requirements
 function GameObject(spritesheet, x, y, width, height) {
@@ -182,6 +190,7 @@ let button4 = new GameObject(buttonSprite, 500,300,100,100);
 let button5 = new GameObject(buttonSprite, 600,300,100,100);
 let reset = new GameObject(buttonSprite, 800,300,100,100);
 let block = new GameObject(blockSprite,400,0,100,100);
+let boom = new GameObject(explosionSprite,0,0,400,400);
 
 // The GamerInput is an Object that holds the Current
 // GamerInput (Left, Right, Up, Down, MouseClicks)
@@ -398,6 +407,10 @@ function update()
 {
 if (gameStart)
 {
+    if (val <= 0)
+    {
+        gameOver = true;
+    }
     inputControl();
 	if (buttonCollision(reset.x, reset.y))
 	{
@@ -470,6 +483,26 @@ function animate() {
         currentLoopIndex = 0;
     }
     drawFrame(player.spritesheet, walkLoop[currentLoopIndex], currentDirection, player.x, player.y);
+}
+
+setInterval(animateBoom, 50);
+
+
+function animateBoom()
+{
+    if (gameOver === true)
+    {
+        console.log("boom");
+        if (currentBoomIndex < 9)
+        {
+            currentBoomIndex++;
+        }
+        else
+        {
+            currentBoomIndex = 0;
+            boomRow += 100;
+        }
+    }
 }
 
 function manageButton(buttonPositionX, buttonPositionY, frameX, frameY){
@@ -551,7 +584,7 @@ function draw() {
     {
 		manageButton(button4.x,button4.y, 160 * 3, 0);
 	}
-	if (waveCount >= 5)
+	if (maxInputs >= 5)
     {
 		manageButton(button5.x,button5.y, 160 * 4, 0);
 	}
@@ -560,14 +593,46 @@ function draw() {
     animate();
     drawTimer();
     manageCommands();
-	context.fillStyle = "black";
-	context.fillText(("Wave ", waveCount.toString()),10,80);
-	context.fillStyle = "pink";
+    context.strokeText(("Wave " + waveCount.toString()),30,80);
+	context.fillText(("Wave " + waveCount.toString()),30,80);
+    
+}
+
+function gameOverDraw()
+{
+    context.clearRect(0,0, canvas.width, canvas.height);
+    context.fillStyle = "black";
+    context.fillRect(0,0,1000,500);
+    animateBoom();
+    context.drawImage(boom.spritesheet,
+        currentBoomIndex, boomRow, 100, 100,
+        boom.x, boom.y, 1000, 500);
+
+    context.fillStyle = "red";
+    context.strokeStyle = "black";
+    context.font = "100px Arial";
+    context.strokeText("GAME OVER",150,200);
+    context.fillText("GAME OVER",150,200);
+
+    context.font = "30px Arial";
+    context.fillStyle = "white";
+    context.strokeText("The timer ran out!",350,250);
+    context.fillText("The timer ran out!",350,250);
+    
+    context.strokeText("Press to retry!",370,300);
+    context.fillText("Press to retry!",370,300);
 }
 
 function gameloop() {
     update();
-    draw();
+    if (gameOver === false)
+    {
+        draw();
+    }
+    else
+    {
+        gameOverDraw();
+    }
     window.requestAnimationFrame(gameloop);
 }
 
@@ -592,13 +657,33 @@ function drawTimer() {
     drawTimer();
   }, 1);
 
-  
+  function mousePress(event)
+{
+    if (gameOver)
+    {
+        gameOver = false;
+        valDecrease = 0.01;
+        waveCount = 0;
+        maxInputs = 3;
+        endInput = 2;
+        commands[3] = 0;
+        commands[4] = 0;
+        resetButtons();
+        player.x = 400;
+        player.y = 200;
+        currentDirection = 0;
+        currentBoomIndex = 0;
+        boomRow = 0;
+        updateSession();
+    }
+}
 
 // Handle Active Browser Tag Animation
 window.requestAnimationFrame(gameloop);
 
 // https://developer.mozilla.org/en-US/docs/Web/API/window/requestAnimationFrame
 
+window.addEventListener('click', mousePress);
 window.addEventListener('keydown', input);
 // disable the second event listener if you want continuous movement
 window.addEventListener('keyup', input);
